@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Checker — Test Your Password Security Online</title>
+  <meta name="description" content="Free online password strength checker. Test how secure your password is, check crack time, and generate strong passwords instantly.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://check-my-password.com/">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/translator.js" defer></script>
+  <script src="js/password-checker.js" defer></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3353013606252128" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="/" class="logo" data-i18n="tool.title">Password Strength Checker</a>
+      <div class="lang-switch">
+        <button class="lang-btn" onclick="i18n.setLang('en')" data-i18n="lang.en">English</button>
+        <button class="lang-btn" onclick="i18n.setLang('fr')" data-i18n="lang.fr">Français</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 data-i18n="tool.title">Password Strength Checker</h1>
+      <p class="subtitle" data-i18n="tool.subtitle">Test how secure your password is in real-time</p>
+
+      <div class="tool-card">
+        <!-- Password Input -->
+        <div class="input-group">
+          <input type="password" id="password-input" data-i18n-placeholder="input.placeholder" placeholder="Type your password here..." autocomplete="off" spellcheck="false">
+          <button class="btn btn-primary" id="check-btn" data-i18n="check.button">Check Password</button>
+        </div>
+
+        <!-- Ad placement (top of tool) -->
+        <div class="ad-placeholder">
+          <ins class="adsbygoogle"
+               style="display:block"
+               data-ad-client="ca-pub-3353013606252128"
+               data-ad-slot="1234567890"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn btn-secondary" id="generate-btn" data-i18n="generate.button">Generate Strong Password</button>
+        </div>
+
+        <!-- Generated Password Display -->
+        <div id="generated-display" class="generated-display" style="display:none;">
+          <span class="generated-label" data-i18n="generated.password">Generated Password:</span>
+          <span class="generated-pw" id="generated-password"></span>
+          <button class="btn btn-outline" id="copy-btn" data-i18n="copy.button">Copy to Clipboard</button>
+        </div>
+
+        <!-- Results Panel -->
+        <div id="results-panel">
+          <!-- Strength Meter -->
+          <div class="strength-meter">
+            <div class="strength-bar-container">
+              <div id="strength-bar"></div>
+            </div>
+            <div class="strength-info">
+              <span id="strength-text">&mdash;</span>
+              <div class="score-crack">
+                <span><strong data-i18n="score.label">Score</strong>: <span id="score-display">0/100</span></span>
+                <span><strong data-i18n="crack.time">Estimated crack time</strong>: <span id="crack-time">&mdash;</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Criteria -->
+          <div class="criteria-title" data-i18n="criteria.title">Password Criteria</div>
+          <ul class="criteria-list">
+            <li id="criteria-length" class="criteria-item" data-i18n="criteria.length">8+ characters</li>
+            <li id="criteria-upper" class="criteria-item" data-i18n="criteria.uppercase">Uppercase letters</li>
+            <li id="criteria-lower" class="criteria-item" data-i18n="criteria.lowercase">Lowercase letters</li>
+            <li id="criteria-number" class="criteria-item" data-i18n="criteria.numbers">Numbers</li>
+            <li id="criteria-special" class="criteria-item" data-i18n="criteria.special">Special characters</li>
+            <li id="criteria-common" class="criteria-item" data-i18n="criteria.common">Not a common password</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Ad placement (bottom) -->
+      <div class="ad-placeholder">
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-3353013606252128"
+             data-ad-slot="1234567891"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4 data-i18n="tool.title">Password Strength Checker</h4>
+          <ul>
+            <li><a href="/" data-i18n="nav.home">Home</a></li>
+            <li><a href="legal/privacy.html" data-i18n="nav.privacy">Privacy Policy</a></li>
+            <li><a href="legal/terms.html" data-i18n="nav.terms">Terms of Service</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="footer.crosslinks">Also check out:</h4>
+          <ul>
+            <li><a href="https://pseudo-generator.com" target="_blank" rel="noopener">Pseudo Generator</a></li>
+            <li><a href="https://maze-creator.com" target="_blank" rel="noopener">Maze Creator</a></li>
+            <li><a href="https://deadline-calculator.com" target="_blank" rel="noopener">Deadline Calculator</a></li>
+            <li><a href="https://tap-tempo.net" target="_blank" rel="noopener">Tap Tempo</a></li>
+            <li><a href="https://actual-ruler.com" target="_blank" rel="noopener">Actual Ruler</a></li>
+            <li><a href="https://font-picker.com" target="_blank" rel="noopener">Stylish Text</a></li>
+            <li><a href="https://color-palette.net" target="_blank" rel="noopener">Color Palette</a></li>
+            <li><a href="https://cover-letter-generator.com" target="_blank" rel="noopener">Cover Letter Generator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Conan Holding</h4>
+          <ul>
+            <li><span data-i18n="legal.siren">SIREN 978316909</span></li>
+            <li><span data-i18n="legal.parempuyre">Parempuyre, France</span></li>
+            <li><a href="mailto:contact@conan-nexus.com">contact@conan-nexus.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <div class="legal-info">
+          <span>&copy; 2026 <span data-i18n="legal.conan">Conan Holding</span></span>
+          <span data-i18n="legal.siren">SIREN 978316909</span>
+          <span data-i18n="legal.parempuyre">Parempuyre, France</span>
+        </div>
+        <div>
+          <span data-i18n="footer.rights">All rights reserved.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
