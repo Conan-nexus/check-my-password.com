@@ -76,7 +76,7 @@
       lower: /[a-z]/.test(password),
       number: /[0-9]/.test(password),
       special: /[^A-Za-z0-9]/.test(password),
-      common: !COMMON_PASSWORDS.has(password.toLowerCase().trim())
+      common: password.length >= 10 && !COMMON_PASSWORDS.has(password.toLowerCase().trim())
     };
 
     // Score: 20 pts for each criterion met (except common which is +10, but length can be partial)
