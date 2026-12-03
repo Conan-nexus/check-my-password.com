@@ -8,6 +8,7 @@
   <meta name="google-adsense-account" content="ca-pub-3353013606252128">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://check-my-password.com/">
+  <meta property="og:image" content="https://check-my-password.com/img/logo.png">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/translator.js" defer></script>
   <script src="js/password-checker.js" defer></script>
@@ -16,7 +17,10 @@
 <body>
   <header>
     <div class="container">
-      <a href="/" class="logo" data-i18n="tool.title">Password Strength Checker</a>
+      <a href="/" class="logo">
+        <img src="img/logo.png" alt="Password Strength Checker" class="logo-img">
+        <span data-i18n="tool.title">Password Strength Checker</span>
+      </a>
       <div class="lang-switch">
         <button class="lang-btn" onclick="i18n.setLang('en')" data-i18n="lang.en">English</button>
         <button class="lang-btn" onclick="i18n.setLang('fr')" data-i18n="lang.fr">Français</button>
