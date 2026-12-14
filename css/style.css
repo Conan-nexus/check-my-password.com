@@ -75,6 +75,23 @@ header .logo:hover {
   text-decoration: none;
 }
 
+/* ─── Navigation ─────────────────────────────────────────────────── */
+.nav-links {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+.nav-links a {
+  color: #94a3b8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
 .lang-switch {
   display: flex;
   gap: 0.25rem;
