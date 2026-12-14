@@ -582,3 +582,62 @@ footer .legal-links a:hover {
   color: #fff;
   text-decoration: underline;
 }
+
+/* --- Content Sections --- */
+.content-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.content-section h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: #e2e8f0;
+  text-align: center;
+}
+
+.content-section > p {
+  max-width: 720px;
+  margin: 0 auto 2rem;
+  text-align: center;
+  color: #94a3b8;
+  line-height: 1.7;
+  font-size: 1.05rem;
+}
+
+.tips-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.tip-item {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  border-radius: 12px;
+  padding: 1.25rem;
+  border-left: 4px solid #3b82f6;
+}
+
+.tip-item h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: #e2e8f0;
+}
+
+.tip-item p {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+@media (min-width: 640px) {
+  .tips-list { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 900px) {
+  .content-section h2 { font-size: 2rem; }
+}
