@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Entropy Calculator — Check Password Strength</title>
+  <meta name="description" content="Calculate password entropy in bits. See how long it would take to crack your password and get tips to make it stronger.">
+  <meta name="google-adsense-account" content="ca-pub-3353013606252128">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://check-my-password.com/tools/password-entropy">
+  <meta property="og:image" content="https://check-my-password.com/img/logo.png">
+  <link rel="stylesheet" href="/css/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3353013606252128" crossorigin="anonymous"></script>
+  <style>
+    /* Entropy calculator specific styles */
+    .entropy-card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(96, 165, 250, 0.15);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 40px rgba(96, 165, 250, 0.05);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+    .password-input-wrap {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .password-input-wrap input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.75rem 1rem;
+      font-size: 1.1rem;
+      border: 2px solid rgba(96, 165, 250, 0.2);
+      border-radius: 8px;
+      outline: none;
+      transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.6);
+      color: #e2e8f0;
+      font-family: 'Courier New', Courier, monospace;
+    }
+    .password-input-wrap input:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+    }
+    .password-input-wrap input::placeholder {
+      color: #64748b;
+    }
+    .toggle-vis-btn {
+      background: rgba(96, 165, 250, 0.1);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      color: #93c5fd;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toggle-vis-btn:hover {
+      background: rgba(96, 165, 250, 0.2);
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .entropy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    @media (max-width: 500px) {
+      .entropy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .entropy-stat {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(96, 165, 250, 0.1);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .entropy-stat .label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      margin-bottom: 0.25rem;
+    }
+    .entropy-stat .value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .entropy-stat .value.highlight {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .entropy-stat .sub {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 0.2rem;
+    }
+    .strength-indicator {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(96, 165, 250, 0.1);
+    }
+    .strength-bar-track {
+      flex: 1;
+      height: 16px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(96, 165, 250, 0.1);
+    }
+    .strength-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 8px;
+      transition: width 0.4s ease, background 0.4s ease;
+    }
+    .strength-bar-fill.very-weak { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    .strength-bar-fill.weak { background: linear-gradient(90deg, #ef4444, #f97316); }
+    .strength-bar-fill.fair { background: linear-gradient(90deg, #f97316, #eab308); }
+    .strength-bar-fill.strong { background: linear-gradient(90deg, #eab308, #22c55e); }
+    .strength-bar-fill.very-strong { background: linear-gradient(90deg, #22c55e, #06b6d4); }
+    .strength-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      min-width: 90px;
+      text-align: center;
+    }
+    .strength-label.very-weak { color: #ef4444; }
+    .strength-label.weak { color: #f97316; }
+    .strength-label.fair { color: #eab308; }
+    .strength-label.strong { color: #22c55e; }
+    .strength-label.very-strong { color: #06b6d4; }
+    .charset-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .charset-badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(96, 165, 250, 0.15);
+      color: #94a3b8;
+    }
+    .charset-badge.active {
+      background: rgba(96, 165, 250, 0.15);
+      border-color: #60a5fa;
+      color: #93c5fd;
+    }
+    .charset-badge.missing {
+      opacity: 0.4;
+    }
+    .benchmark-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    .benchmark-table th,
+    .benchmark-table td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.1);
+      font-size: 0.9rem;
+    }
+    .benchmark-table th {
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+    }
+    .benchmark-table td {
+      color: #e2e8f0;
+    }
+    .benchmark-table tr:last-child td {
+      border-bottom: none;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-red { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .badge-orange { background: rgba(249, 115, 22, 0.2); color: #f97316; }
+    .badge-yellow { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+    .badge-green { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.2); color: #06b6d4; }
+    .recommendation-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(96, 165, 250, 0.1);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin: 1rem 0;
+    }
+    .recommendation-box h3 {
+      color: #e2e8f0;
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    .rec-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .rec-table th,
+    .rec-table td {
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.08);
+      font-size: 0.85rem;
+    }
+    .rec-table th {
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .rec-table td {
+      color: #cbd5e1;
+    }
+    .rec-table tr:last-child td {
+      border-bottom: none;
+    }
+    .explanation-section {
+      margin-top: 1.5rem;
+    }
+    .explanation-section h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 0.75rem;
+    }
+    .explanation-section h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin: 1.25rem 0 0.5rem;
+    }
+    .explanation-section p,
+    .explanation-section li {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 0.75rem;
+    }
+    .explanation-section ul {
+      padding-left: 1.25rem;
+    }
+    .formula-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(96, 165, 250, 0.15);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin: 0.75rem 0;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      color: #60a5fa;
+      text-align: center;
+    }
+    .crack-time-display {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f59e0b;
+    }
+    .entropy-intro {
+      color: #94a3b8;
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="/" class="logo">
+        <img src="/img/logo.png" alt="Password Strength Checker" class="logo-img">
+        <span data-i18n="tool.title">Password Strength Checker</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" data-i18n="nav.home">Home</a>
+        <a href="/guide/" data-i18n="nav.guide">Guide</a>
+        <a href="/blog/" data-i18n="nav.blog">Blog</a>
+        <a href="/tools/password-entropy" data-i18n="nav.entropy">Entropy Calculator</a>
+      </nav>
+      <div class="lang-switch">
+        <button class="lang-btn" onclick="setLang('en')" data-i18n="lang.en">English</button>
+        <button class="lang-btn" onclick="setLang('fr')" data-i18n="lang.fr">Français</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 data-i18n="page.title">Password Entropy Calculator</h1>
+      <p class="subtitle" data-i18n="page.subtitle">Measure your password's randomness in bits and see how it resists attacks</p>
+
+      <!-- Ad placement -->
+      <div class="ad-placeholder"></div>
+
+      <div class="entropy-card">
+        <p class="entropy-intro" data-i18n="calc.intro">Enter a password below to calculate its entropy — a measure of how unpredictable your password is. Higher entropy means stronger protection against brute-force attacks.</p>
+
+        <!-- Password Input -->
+        <div class="password-input-wrap">
+          <input type="password" id="password-input" data-i18n-placeholder="input.placeholder" placeholder="Type your password..." autocomplete="off" spellcheck="false">
+          <button class="toggle-vis-btn" id="toggle-vis-btn" data-i18n="show.btn">Show</button>
+        </div>
+
+        <!-- Character Set Badges -->
+        <div class="charset-details">
+          <span class="charset-badge" id="badge-lower" data-i18n="charset.lower">a-z</span>
+          <span class="charset-badge" id="badge-upper" data-i18n="charset.upper">A-Z</span>
+          <span class="charset-badge" id="badge-digits" data-i18n="charset.digits">0-9</span>
+          <span class="charset-badge" id="badge-symbols" data-i18n="charset.symbols">!@#$%</span>
+          <span class="charset-badge" id="badge-length">0 <span data-i18n="charset.chars">chars</span></span>
+        </div>
+
+        <!-- Entropy Stats Grid -->
+        <div class="entropy-grid">
+          <div class="entropy-stat">
+            <div class="label" data-i18n="stat.entropy">Entropy</div>
+            <div class="value highlight" id="entropy-bits">—</div>
+            <div class="sub" data-i18n="stat.bits">bits</div>
+          </div>
+          <div class="entropy-stat">
+            <div class="label" data-i18n="stat.charset">Character Set</div>
+            <div class="value" id="charset-size">—</div>
+            <div class="sub" data-i18n="stat.chars">possible characters</div>
+          </div>
+          <div class="entropy-stat">
+            <div class="label" data-i18n="stat.length">Password Length</div>
+            <div class="value" id="pw-length">—</div>
+            <div class="sub" data-i18n="stat.characters">characters</div>
+          </div>
+          <div class="entropy-stat">
+            <div class="label" data-i18n="stat.crack">Estimated Crack Time</div>
+            <div class="value" id="crack-time" style="font-size:1.2rem;">—</div>
+            <div class="sub" data-i18n="stat.offline">offline brute-force (10B/s)</div>
+          </div>
+        </div>
+
+        <!-- Strength Bar -->
+        <div class="strength-indicator">
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" id="strength-bar"></div>
+          </div>
+          <span class="strength-label" id="strength-label" data-i18n="strength.wait">Enter a password</span>
+        </div>
+      </div>
+
+      <!-- Ad placement -->
+      <div class="ad-placeholder"></div>
+
+      <!-- Benchmarks -->
+      <div class="entropy-card">
+        <h2 data-i18n="bench.title">Entropy Strength Benchmarks</h2>
+        <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:1rem;" data-i18n="bench.desc">How many bits of entropy do you need? Here is a quick reference:</p>
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th data-i18n="bench.entropy">Entropy</th>
+              <th data-i18n="bench.level">Level</th>
+              <th data-i18n="bench.crack">Crack Time</th>
+              <th data-i18n="bench.verdict">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>&lt; 28 bits</td>
+              <td><span class="badge badge-red" data-i18n="bench.veryweak">Very Weak</span></td>
+              <td data-i18n="bench.instant">Instant</td>
+              <td style="color:#ef4444;" data-i18n="bench.danger">Dangerous — do not use</td>
+            </tr>
+            <tr>
+              <td>28–35 bits</td>
+              <td><span class="badge badge-orange" data-i18n="bench.weak">Weak</span></td>
+              <td data-i18n="bench.seconds">Seconds</td>
+              <td style="color:#f97316;" data-i18n="bench.weakadvice">Easily cracked</td>
+            </tr>
+            <tr>
+              <td>36–59 bits</td>
+              <td><span class="badge badge-yellow" data-i18n="bench.fair">Fair</span></td>
+              <td data-i18n="bench.hoursdays">Hours–Days</td>
+              <td style="color:#eab308;" data-i18n="bench.fairadvice">OK for low-risk accounts</td>
+            </tr>
+            <tr>
+              <td>60–79 bits</td>
+              <td><span class="badge badge-green" data-i18n="bench.strong">Strong</span></td>
+              <td data-i18n="bench.centuries">Centuries</td>
+              <td style="color:#22c55e;" data-i18n="bench.strongadvice">Secure for most uses</td>
+            </tr>
+            <tr>
+              <td>80+ bits</td>
+              <td><span class="badge badge-cyan" data-i18n="bench.vstrong">Very Strong</span></td>
+              <td data-i18n="bench.forever">Millions of years</td>
+              <td style="color:#06b6d4;" data-i18n="bench.vstrongadvice">Military-grade security</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="entropy-card">
+        <h2 data-i18n="rec.title">Recommended Entropy by Use Case</h2>
+        <div class="recommendation-box">
+          <table class="rec-table">
+            <thead>
+              <tr>
+                <th data-i18n="rec.use">Use Case</th>
+                <th data-i18n="rec.min">Min. Entropy</th>
+                <th data-i18n="rec.example">Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="rec.social">Social media / forum</td>
+                <td>40 bits</td>
+                <td><code>SunnyD4y!</code></td>
+              </tr>
+              <tr>
+                <td data-i18n="rec.email">Email account</td>
+                <td>60 bits</td>
+                <td><code>Tr3e$&amp;Falcon7</code></td>
+              </tr>
+              <tr>
+                <td data-i18n="rec.banking">Banking / finance</td>
+                <td>70 bits</td>
+                <td><code>R@nd0m!B1ueWh4l3</code></td>
+              </tr>
+              <tr>
+                <td data-i18n="rec.pm">Password manager</td>
+                <td>80 bits</td>
+                <td><code>H7#kL9$mP2@vQ!xW5</code></td>
+              </tr>
+              <tr>
+                <td data-i18n="rec.admin">Admin / root access</td>
+                <td>100+ bits</td>
+                <td><code>J#4nD8$mL2@qR!xW9pY3*bV</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Educational Section -->
+      <div class="entropy-card explanation-section">
+        <h2 data-i18n="edu.title">What Is Password Entropy?</h2>
+        <p data-i18n="edu.intro">Password entropy is a measurement of how unpredictable a password is. It was introduced by Claude Shannon in his 1949 paper "A Mathematical Theory of Communication". Entropy is measured in <strong>bits</strong> — each bit represents a binary decision that an attacker must guess.</p>
+
+        <h3 data-i18n="edu.formula.title">The Formula</h3>
+        <div class="formula-box">
+          <strong>Entropy = L &times; log&#8322;(S)</strong><br>
+          <span style="color:#94a3b8;font-family:-apple-system,sans-serif;font-size:0.85rem;">
+            L = password length &nbsp;|&nbsp; S = size of the character set
+          </span>
+        </div>
+        <p data-i18n="edu.formula.desc">For example, a 10-character password using only lowercase letters (26 characters) has: 10 &times; log&#8322;(26) &asymp; 47 bits. Add uppercase letters, digits, and symbols and the character set grows to 95, giving: 10 &times; log&#8322;(95) &asymp; 65.7 bits.</p>
+
+        <h3 data-i18n="edu.why.title">Why Entropy Matters</h3>
+        <p data-i18n="edu.why.desc">Every additional bit of entropy doubles the number of guesses an attacker needs. A password with 40 bits of entropy requires 2<sup>40</sup> &asymp; 1 trillion guesses. At 10 billion guesses per second (modern GPU), that takes about 50 seconds. At 60 bits, it takes 2<sup>60</sup> &asymp; 10<sup>18</sup> guesses — about 3 years. At 80 bits, it's millions of years.</p>
+
+        <h3 data-i18n="edu.tips.title">How to Increase Entropy</h3>
+        <ul>
+          <li data-i18n="edu.tip1"><strong>Make it longer</strong> — length is the single most powerful factor. Each extra character multiplies the search space.</li>
+          <li data-i18n="edu.tip2"><strong>Use all character types</strong> — mix lowercase, uppercase, digits, and symbols to maximise the character set.</li>
+          <li data-i18n="edu.tip3"><strong>Avoid patterns</strong> — dictionary words, dates, keyboard patterns (qwerty, 12345) dramatically reduce effective entropy.</li>
+          <li data-i18n="edu.tip4"><strong>Use a password manager</strong> — let it generate and store high-entropy passwords so you only need to remember one master password.</li>
+        </ul>
+
+        <h3 data-i18n="edu.limits.title">Limitations</h3>
+        <p data-i18n="edu.limits.desc">Entropy calculations assume a purely brute-force attack. Real attackers use dictionary attacks, common password lists, and leaked databases. A password with high entropy on paper (e.g., <code>Password1!</code>) can be cracked instantly if it appears in a breach. Always check your password against breach databases and avoid common patterns.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="cross-links">
+      <strong data-i18n="footer_tools">Outils :</strong>
+      <a href="https://pseudo-generator.com">Pseudo Generator</a> •
+      <a href="https://maze-creator.com">Maze Generator</a> •
+      <a href="https://deadline-calculator.com">Deadline Calculator</a> •
+      <a href="https://tap-tempo.net">BPM Counter</a> •
+      <a href="https://actual-ruler.com">Actual Ruler</a> •
+      <a href="https://font-picker.com">Font Picker</a> •
+      <a href="https://check-my-password.com">Password Check</a> •
+      <a href="https://color-palette.net">Color Palette</a> •
+      <a href="https://cover-letter-generator.com">Cover Letter Generator</a>
+    </div>
+    <div class="footer-bottom">
+      <h4>Informations Légales</h4>
+      <div class="legal-links">
+        <a href="/legal/privacy">Confidentialité</a>
+        <a href="/legal/mentions-legales">Mentions Légales</a>
+        <a href="/legal/terms">CGU</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── Bilingual LANG Object ───────────────────────────────────── */
+    const LANG = {
+      en: {
+        'tool.title': 'Password Strength Checker',
+        'nav.home': 'Home',
+        'nav.guide': 'Guide',
+        'nav.blog': 'Blog',
+        'nav.entropy': 'Entropy Calculator',
+        'lang.en': 'English',
+        'lang.fr': 'Fran\u00e7ais',
+        'page.title': 'Password Entropy Calculator',
+        'page.subtitle': 'Measure your password\'s randomness in bits and see how it resists attacks',
+        'calc.intro': 'Enter a password below to calculate its entropy \u2014 a measure of how unpredictable your password is. Higher entropy means stronger protection against brute-force attacks.',
+        'input.placeholder': 'Type your password...',
+        'show.btn': 'Show',
+        'hide.btn': 'Hide',
+        'charset.lower': 'a-z',
+        'charset.upper': 'A-Z',
+        'charset.digits': '0-9',
+        'charset.symbols': '!\u0040#$%',
+        'charset.chars': 'chars',
+        'stat.entropy': 'Entropy',
+        'stat.bits': 'bits',
+        'stat.charset': 'Character Set',
+        'stat.chars': 'possible characters',
+        'stat.length': 'Password Length',
+        'stat.characters': 'characters',
+        'stat.crack': 'Estimated Crack Time',
+        'stat.offline': 'offline brute-force (10B/s)',
+        'strength.wait': 'Enter a password',
+        'strength.veryweak': 'Very Weak',
+        'strength.weak': 'Weak',
+        'strength.fair': 'Fair',
+        'strength.strong': 'Strong',
+        'strength.vstrong': 'Very Strong',
+        'bench.title': 'Entropy Strength Benchmarks',
+        'bench.desc': 'How many bits of entropy do you need? Here is a quick reference:',
+        'bench.entropy': 'Entropy',
+        'bench.level': 'Level',
+        'bench.crack': 'Crack Time',
+        'bench.verdict': 'Verdict',
+        'bench.veryweak': 'Very Weak',
+        'bench.weak': 'Weak',
+        'bench.fair': 'Fair',
+        'bench.strong': 'Strong',
+        'bench.vstrong': 'Very Strong',
+        'bench.instant': 'Instant',
+        'bench.seconds': 'Seconds',
+        'bench.hoursdays': 'Hours\u2013Days',
+        'bench.centuries': 'Centuries',
+        'bench.forever': 'Millions of years',
+        'bench.danger': 'Dangerous \u2014 do not use',
+        'bench.weakadvice': 'Easily cracked',
+        'bench.fairadvice': 'OK for low-risk accounts',
+        'bench.strongadvice': 'Secure for most uses',
+        'bench.vstrongadvice': 'Military-grade security',
+        'rec.title': 'Recommended Entropy by Use Case',
+        'rec.use': 'Use Case',
+        'rec.min': 'Min. Entropy',
+        'rec.example': 'Example',
+        'rec.social': 'Social media / forum',
+        'rec.email': 'Email account',
+        'rec.banking': 'Banking / finance',
+        'rec.pm': 'Password manager',
+        'rec.admin': 'Admin / root access',
+        'edu.title': 'What Is Password Entropy?',
+        'edu.intro': 'Password entropy is a measurement of how unpredictable a password is. It was introduced by Claude Shannon in his 1949 paper \u201cA Mathematical Theory of Communication\u201d. Entropy is measured in <strong>bits</strong> \u2014 each bit represents a binary decision that an attacker must guess.',
+        'edu.formula.title': 'The Formula',
+        'edu.formula.desc': 'For example, a 10-character password using only lowercase letters (26 characters) has: 10 \u00d7 log\u2082(26) \u2248 47 bits. Add uppercase letters, digits, and symbols and the character set grows to 95, giving: 10 \u00d7 log\u2082(95) \u2248 65.7 bits.',
+        'edu.why.title': 'Why Entropy Matters',
+        'edu.why.desc': 'Every additional bit of entropy doubles the number of guesses an attacker needs. A password with 40 bits of entropy requires 2\u00b9\u2070 \u2248 1 trillion guesses. At 10 billion guesses per second (modern GPU), that takes about 50 seconds. At 60 bits, it takes 2\u2076\u2070 \u2248 10\u00b9\u2078 guesses \u2014 about 3 years. At 80 bits, it\u2019s millions of years.',
+        'edu.tips.title': 'How to Increase Entropy',
+        'edu.tip1': '<strong>Make it longer</strong> \u2014 length is the single most powerful factor. Each extra character multiplies the search space.',
+        'edu.tip2': '<strong>Use all character types</strong> \u2014 mix lowercase, uppercase, digits, and symbols to maximise the character set.',
+        'edu.tip3': '<strong>Avoid patterns</strong> \u2014 dictionary words, dates, keyboard patterns (qwerty, 12345) dramatically reduce effective entropy.',
+        'edu.tip4': '<strong>Use a password manager</strong> \u2014 let it generate and store high-entropy passwords so you only need to remember one master password.',
+        'edu.limits.title': 'Limitations',
+        'edu.limits.desc': 'Entropy calculations assume a purely brute-force attack. Real attackers use dictionary attacks, common password lists, and leaked databases. A password with high entropy on paper (e.g., <code>Password1!</code>) can be cracked instantly if it appears in a breach. Always check your password against breach databases and avoid common patterns.',
+        'footer_tools': 'Outils :',
+        'crack.instant': 'Instant',
+        'crack.seconds': 'seconds',
+        'crack.minutes': 'minutes',
+        'crack.hours': 'hours',
+        'crack.days': 'days',
+        'crack.years': 'years',
+        'crack.centuries': 'centuries',
+        'crack.millions': 'millions of years',
+        'crack.billions': 'billions of years',
+      },
+      fr: {
+        'tool.title': 'V\u00e9rificateur de Mot de Passe',
+        'nav.home': 'Accueil',
+        'nav.guide': 'Guide',
+        'nav.blog': 'Blog',
+        'nav.entropy': 'Calcul d\'Entropie',
+        'lang.en': 'English',
+        'lang.fr': 'Fran\u00e7ais',
+        'page.title': 'Calculateur d\'Entropie de Mot de Passe',
+        'page.subtitle': 'Mesurez le caract\u00e8re al\u00e9atoire de votre mot de passe en bits et voyez sa r\u00e9sistance aux attaques',
+        'calc.intro': 'Saisissez un mot de passe ci-dessous pour calculer son entropie \u2014 une mesure de son impr\u00e9visibilit\u00e9. Plus l\'entropie est \u00e9lev\u00e9e, plus la protection contre les attaques par force brute est forte.',
+        'input.placeholder': 'Tapez votre mot de passe...',
+        'show.btn': 'Afficher',
+        'hide.btn': 'Masquer',
+        'charset.lower': 'a-z',
+        'charset.upper': 'A-Z',
+        'charset.digits': '0-9',
+        'charset.symbols': '!\u0040#$%',
+        'charset.chars': 'car.',
+        'stat.entropy': 'Entropie',
+        'stat.bits': 'bits',
+        'stat.charset': 'Jeu de caract\u00e8res',
+        'stat.chars': 'caract\u00e8res possibles',
+        'stat.length': 'Longueur',
+        'stat.characters': 'caract\u00e8res',
+        'stat.crack': 'Temps de cassage estim\u00e9',
+        'stat.offline': 'force brute hors ligne (10B/s)',
+        'strength.wait': 'Saisissez un mot de passe',
+        'strength.veryweak': 'Tr\u00e8s Faible',
+        'strength.weak': 'Faible',
+        'strength.fair': 'Moyen',
+        'strength.strong': 'Fort',
+        'strength.vstrong': 'Tr\u00e8s Fort',
+        'bench.title': 'Rep\u00e8res de Force d\'Entropie',
+        'bench.desc': 'De combien de bits d\'entropie avez-vous besoin ? Voici un r\u00e9f\u00e9rencement rapide :',
+        'bench.entropy': 'Entropie',
+        'bench.level': 'Niveau',
+        'bench.crack': 'Temps de cassage',
+        'bench.verdict': 'Avis',
+        'bench.veryweak': 'Tr\u00e8s Faible',
+        'bench.weak': 'Faible',
+        'bench.fair': 'Moyen',
+        'bench.strong': 'Fort',
+        'bench.vstrong': 'Tr\u00e8s Fort',
+        'bench.instant': 'Instantan\u00e9',
+        'bench.seconds': 'Secondes',
+        'bench.hoursdays': 'Heures\u2013Jours',
+        'bench.centuries': 'Si\u00e8cles',
+        'bench.forever': 'Millions d\'ann\u00e9es',
+        'bench.danger': 'Dangereux \u2014 \u00e0 \u00e9viter',
+        'bench.weakadvice': 'Facilement cass\u00e9',
+        'bench.fairadvice': 'OK pour comptes \u00e0 faible risque',
+        'bench.strongadvice': 'S\u00e9curis\u00e9 pour la plupart des usages',
+        'bench.vstrongadvice': 'S\u00e9curit\u00e9 de niveau militaire',
+        'rec.title': 'Entropie Recommand\u00e9e par Usage',
+        'rec.use': 'Usage',
+        'rec.min': 'Entropie min.',
+        'rec.example': 'Exemple',
+        'rec.social': 'R\u00e9seaux sociaux / forum',
+        'rec.email': 'Compte email',
+        'rec.banking': 'Banque / finances',
+        'rec.pm': 'Gestionnaire de mots de passe',
+        'rec.admin': 'Acc\u00e8s admin / root',
+        'edu.title': 'Qu\'est-ce que l\'Entropie d\'un Mot de Passe ?',
+        'edu.intro': 'L\'entropie d\'un mot de passe mesure son impr\u00e9visibilit\u00e9. Ce concept a \u00e9t\u00e9 introduit par Claude Shannon dans son article de 1949 \u00ab\u00a0A Mathematical Theory of Communication\u00a0\u00bb. L\'entropie se mesure en <strong>bits</strong> \u2014 chaque bit repr\u00e9sente une d\u00e9cision binaire qu\'un attaquant doit deviner.',
+        'edu.formula.title': 'La Formule',
+        'edu.formula.desc': 'Par exemple, un mot de passe de 10 caract\u00e8res utilisant uniquement des lettres minuscules (26 caract\u00e8res) a : 10 \u00d7 log\u2082(26) \u2248 47 bits. Ajoutez des majuscules, des chiffres et des symboles et le jeu de caract\u00e8res passe \u00e0 95, soit : 10 \u00d7 log\u2082(95) \u2248 65,7 bits.',
+        'edu.why.title': 'Pourquoi l\'Entropie est Importante',
+        'edu.why.desc': 'Chaque bit d\'entropie suppl\u00e9mentaire double le nombre de tentatives n\u00e9cessaires \u00e0 un attaquant. Un mot de passe avec 40 bits d\'entropie n\u00e9cessite 2\u00b9\u2070 \u2248 1 billion de tentatives. \u00c0 10 milliards de tentatives par seconde (GPU moderne), cela prend environ 50 secondes. \u00c0 60 bits, il faut 2\u2076\u2070 \u2248 10\u00b9\u2078 tentatives \u2014 environ 3 ans. \u00c0 80 bits, c\'est des millions d\'ann\u00e9es.',
+        'edu.tips.title': 'Comment Augmenter l\'Entropie',
+        'edu.tip1': '<strong>Allongez-le</strong> \u2014 la longueur est le facteur le plus puissant. Chaque caract\u00e8re suppl\u00e9mentaire multiplie l\'espace de recherche.',
+        'edu.tip2': '<strong>Utilisez tous les types de caract\u00e8res</strong> \u2014 m\u00e9langez minuscules, majuscules, chiffres et symboles pour maximiser le jeu de caract\u00e8res.',
+        'edu.tip3': '<strong>\u00c9vitez les motifs</strong> \u2014 les mots du dictionnaire, les dates, les motifs de clavier (qwerty, 12345) r\u00e9duisent consid\u00e9rablement l\'entropie effective.',
+        'edu.tip4': '<strong>Utilisez un gestionnaire de mots de passe</strong> \u2014 laissez-le g\u00e9n\u00e9rer et stocker des mots de passe \u00e0 haute entropie, vous n\'avez qu\'un seul mot de passe ma\u00eetre \u00e0 retenir.',
+        'edu.limits.title': 'Limites',
+        'edu.limits.desc': 'Les calculs d\'entropie supposent une attaque par force brute pure. Les vrais attaquants utilisent des attaques par dictionnaire, des listes de mots de passe courants et des bases de donn\u00e9es divulgu\u00e9es. Un mot de passe \u00e0 haute entropie sur le papier (ex. <code>Password1!</code>) peut \u00eatre cass\u00e9 instantan\u00e9ment s\'il appara\u00eet dans une fuite. V\u00e9rifiez toujours vos mots de passe contre les bases de fuites et \u00e9vitez les motifs courants.',
+        'footer_tools': 'Outils :',
+        'crack.instant': 'Instantan\u00e9',
+        'crack.seconds': 'secondes',
+        'crack.minutes': 'minutes',
+        'crack.hours': 'heures',
+        'crack.days': 'jours',
+        'crack.years': 'ans',
+        'crack.centuries': 'si\u00e8cles',
+        'crack.millions': 'millions d\'ann\u00e9es',
+        'crack.billions': 'milliards d\'ann\u00e9es',
+      }
+    };
+
+    let currentLang = navigator.language.startsWith('fr') ? 'fr' : 'en';
+
+    function t(key) {
+      const val = LANG[currentLang] && LANG[currentLang][key];
+      return val !== undefined ? val : key;
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      // Update data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        var val = t(key);
+        if (val !== key) {
+          el.innerHTML = val;
+        }
+      });
+
+      // Update placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n-placeholder');
+        var val = t(key);
+        if (val !== key) {
+          el.setAttribute('placeholder', val);
+        }
+      });
+
+      // Update toggle button text
+      updateToggleText();
+      updateResults();
+    }
+
+    function updateToggleText() {
+      var btn = document.getElementById('toggle-vis-btn');
+      var input = document.getElementById('password-input');
+      if (btn && input) {
+        btn.textContent = input.getAttribute('type') === 'password'
+          ? t('show.btn') : t('hide.btn');
+      }
+    }
+
+    // Initial translation
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      var key = el.getAttribute('data-i18n');
+      var val = t(key);
+      if (val !== key) {
+        el.innerHTML = val;
+      }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      var val = t(key);
+      if (val !== key) {
+        el.setAttribute('placeholder', val);
+      }
+    });
+
+    document.documentElement.lang = currentLang;
+
+    /* ─── Entropy Calculator Logic ──────────────────────────────── */
+    var passwordInput = document.getElementById('password-input');
+    var toggleBtn = document.getElementById('toggle-vis-btn');
+    var entropyBitsEl = document.getElementById('entropy-bits');
+    var charsetSizeEl = document.getElementById('charset-size');
+    var pwLengthEl = document.getElementById('pw-length');
+    var crackTimeEl = document.getElementById('crack-time');
+    var strengthBar = document.getElementById('strength-bar');
+    var strengthLabel = document.getElementById('strength-label');
+    var badgeLower = document.getElementById('badge-lower');
+    var badgeUpper = document.getElementById('badge-upper');
+    var badgeDigits = document.getElementById('badge-digits');
+    var badgeSymbols = document.getElementById('badge-symbols');
+    var badgeLength = document.getElementById('badge-length');
+
+    // Toggle password visibility
+    toggleBtn.addEventListener('click', function() {
+      if (passwordInput.getAttribute('type') === 'password') {
+        passwordInput.setAttribute('type', 'text');
+        toggleBtn.textContent = t('hide.btn');
+      } else {
+        passwordInput.setAttribute('type', 'password');
+        toggleBtn.textContent = t('show.btn');
+      }
+    });
+
+    // Character set detection
+    function getCharSet(password) {
+      var sets = [];
+      var size = 0;
+      if (/[a-z]/.test(password)) { sets.push('lower'); size += 26; }
+      if (/[A-Z]/.test(password)) { sets.push('upper'); size += 26; }
+      if (/[0-9]/.test(password)) { sets.push('digits'); size += 10; }
+      if (/[^a-zA-Z0-9]/.test(password)) { sets.push('symbols'); size += 33; } // common symbols ~33
+      return { sets: sets, size: size || 1 };
+    }
+
+    function formatTime(seconds) {
+      if (seconds < 1) return '< 1 ' + t('crack.seconds');
+      if (seconds < 60) return Math.round(seconds) + ' ' + t('crack.seconds');
+      if (seconds < 3600) return Math.round(seconds / 60) + ' ' + t('crack.minutes');
+      if (seconds < 86400) return Math.round(seconds / 3600) + ' ' + t('crack.hours');
+      if (seconds < 31536000) return Math.round(seconds / 86400) + ' ' + t('crack.days');
+      if (seconds < 31536000000) return Math.round(seconds / 31536000) + ' ' + t('crack.years');
+      if (seconds < 3.1536e15) return Math.round(seconds / 3.1536e10) + ' ' + t('crack.centuries');
+      if (seconds < 3.1536e18) return Math.round(seconds / 3.1536e14) + ' ' + t('crack.millions');
+      return Math.round(seconds / 3.1536e17) + ' ' + t('crack.billions');
+    }
+
+    function getStrengthLevel(entropy) {
+      if (entropy < 28) return { level: 'very-weak', key: 'strength.veryweak', min: 0, max: 20 };
+      if (entropy < 36) return { level: 'weak', key: 'strength.weak', min: 20, max: 40 };
+      if (entropy < 60) return { level: 'fair', key: 'strength.fair', min: 40, max: 65 };
+      if (entropy < 80) return { level: 'strong', key: 'strength.strong', min: 65, max: 85 };
+      return { level: 'very-strong', key: 'strength.vstrong', min: 85, max: 100 };
+    }
+
+    function updateResults() {
+      var pw = passwordInput.value;
+      if (!pw) {
+        entropyBitsEl.textContent = '\u2014';
+        charsetSizeEl.textContent = '\u2014';
+        pwLengthEl.textContent = '\u2014';
+        crackTimeEl.textContent = '\u2014';
+        strengthBar.style.width = '0%';
+        strengthBar.className = 'strength-bar-fill';
+        strengthLabel.textContent = t('strength.wait');
+        strengthLabel.className = 'strength-label';
+        badgeLower.className = 'charset-badge missing';
+        badgeUpper.className = 'charset-badge missing';
+        badgeDigits.className = 'charset-badge missing';
+        badgeSymbols.className = 'charset-badge missing';
+        badgeLength.innerHTML = '0 ' + t('charset.chars');
+        return;
+      }
+
+      var cs = getCharSet(pw);
+      var len = pw.length;
+      var entropy = len * Math.log2(cs.size);
+
+      // Update badges
+      badgeLower.className = 'charset-badge' + (cs.sets.indexOf('lower') !== -1 ? ' active' : ' missing');
+      badgeUpper.className = 'charset-badge' + (cs.sets.indexOf('upper') !== -1 ? ' active' : ' missing');
+      badgeDigits.className = 'charset-badge' + (cs.sets.indexOf('digits') !== -1 ? ' active' : ' missing');
+      badgeSymbols.className = 'charset-badge' + (cs.sets.indexOf('symbols') !== -1 ? ' active' : ' missing');
+      badgeLength.innerHTML = len + ' ' + t('charset.chars');
+
+      // Update stats
+      entropyBitsEl.textContent = entropy.toFixed(1);
+      charsetSizeEl.textContent = cs.size;
+      pwLengthEl.textContent = len;
+
+      // Crack time: 10 billion guesses/sec
+      var guessesPerSec = 1e10;
+      var avgGuesses = Math.pow(2, entropy - 1); // average case
+      var seconds = avgGuesses / guessesPerSec;
+      crackTimeEl.textContent = formatTime(seconds);
+
+      // Strength bar
+      var sl = getStrengthLevel(entropy);
+      var pct;
+      if (entropy >= 80) pct = 100;
+      else if (entropy >= 60) pct = 65 + (entropy - 60) / 20 * 20;
+      else if (entropy >= 36) pct = 40 + (entropy - 36) / 24 * 25;
+      else if (entropy >= 28) pct = 20 + (entropy - 28) / 8 * 20;
+      else pct = Math.min(20, entropy / 28 * 20);
+
+      strengthBar.style.width = Math.min(100, pct) + '%';
+      strengthBar.className = 'strength-bar-fill ' + sl.level;
+      strengthLabel.textContent = t(sl.key);
+      strengthLabel.className = 'strength-label ' + sl.level;
+    }
+
+    passwordInput.addEventListener('input', updateResults);
+    passwordInput.addEventListener('keyup', updateResults);
+  </script>
+</body>
+</html>
