@@ -1,3 +1,6 @@
 /legal/contact.html /404.html 404
 /legal/contact /404.html 404
 /legal/privacy1 /404.html 404
+
+# Clean URLs for French blog
+/blog/fr/ /blog/fr/index.html 200

@@ -221,6 +221,10 @@ const i18n = {
       const key = el.getAttribute('data-i18n-title');
       el.title = this.t(key);
     });
+    document.querySelectorAll('[data-i18n-content]').forEach(el => {
+      const key = el.getAttribute('data-i18n-content');
+      el.content = this.t(key);
+    });
   },
 
   onChange(fn) {
