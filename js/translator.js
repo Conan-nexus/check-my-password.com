@@ -93,6 +93,8 @@ const i18n = {
       'tip3.text': 'If one site gets breached, a reused password puts all your other accounts at risk. Use a password manager to generate and store unique, complex passwords for every service you use.',
       'tip4.title': 'Enable two-factor authentication',
       'tip4.text': 'A strong password is your first line of defense. Adding two-factor authentication (2FA) creates a second barrier that protects your account even if your password is compromised.',
+      // GEO
+      'geo_def': 'A <strong>password strength checker</strong> is a free online security tool that evaluates how resistant your password is to hacking attempts. It analyzes length, character variety, and checks against common password databases to calculate a security score and estimated crack time.',
     },
     fr: {
       'site.title': 'Testeur de Mot de Passe — Vérifiez la Sécurité de Votre Mot de Passe en Ligne',
@@ -179,6 +181,8 @@ const i18n = {
       'tip3.text': 'Si un site est piraté, un mot de passe réutilisé met tous vos autres comptes en danger. Utilisez un gestionnaire de mots de passe pour générer et stocker des mots de passe uniques et complexes pour chaque service.',
       'tip4.title': 'Activez l\'authentification à deux facteurs',
       'tip4.text': 'Un mot de passe fort est votre première ligne de défense. L\'ajout de l\'authentification à deux facteurs (2FA) crée une deuxième barrière qui protège votre compte même si votre mot de passe est compromis.',
+      // GEO
+      'geo_def': 'Un <strong>testeur de force de mot de passe</strong> est un outil de sécurité en ligne gratuit qui évalue la résistance de votre mot de passe face aux tentatives de piratage. Il analyse la longueur, la variété des caractères et vérifie les bases de données de mots de passe courants pour calculer un score de sécurité.',
     }
   },
 

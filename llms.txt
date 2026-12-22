@@ -1,0 +1,19 @@
+# Password Strength Checker — Check My Password Online
+> Free online password checker and strength test. Check how secure your password is, see estimated crack time, and generate strong passwords. All analysis happens locally in your browser — no data is ever sent to a server.
+
+## Tool
+- [Password Strength Checker](https://check-my-password.com/): Free online tool to test password security. Features include: real-time strength scoring (0-100), estimated crack time, character variety analysis (uppercase, lowercase, numbers, special), common password detection, and a cryptographically secure password generator.
+
+## Tools
+- [Password Entropy Calculator](https://check-my-password.com/tools/password-entropy): Calculate the entropy (bits of randomness) of any password.
+
+## Guide
+- [How to Check Password Strength (EN)](https://check-my-password.com/guide/): Complete guide to password security and strength testing.
+- [Comment vérifier la force d'un mot de passe (FR)](https://check-my-password.com/guide/fr.html): Guide complet sur la sécurité des mots de passe.
+
+## Blog
+- [How to Create a Strong Password in 2026](https://check-my-password.com/blog/how-to-create-strong-password-2026): Best practices for creating secure passwords.
+- [Common Password Mistakes That Put Your Data at Risk](https://check-my-password.com/blog/common-password-mistakes-data-risk): Learn which password habits to avoid.
+
+## About
+Check My Password is a free online security tool. No registration required. Bilingual EN/FR. All password checking happens locally in your browser.
